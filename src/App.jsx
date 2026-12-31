@@ -713,4 +713,75 @@ export default function App() {
                 >
                   <Download className="w-3.5 h-3.5" />
                   CSV 저장
-                </
+               </button>
+                <button
+                  onClick={exportJSON}
+                  className="py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold flex flex-col items-center gap-1"
+                >
+                  <Download className="w-4 h-4 text-emerald-600"/>
+                  JSON 백업
+                </button>
+                <label className="py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold flex flex-col items-center gap-1 cursor-pointer">
+                  <Upload className="w-4 h-4 text-indigo-600"/>
+                  JSON 복원
+                  <input
+                    type="file"
+                    accept=".json"
+                    onChange={importJSON}
+                    className="hidden"
+                  />
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ================= Share Modal ================= */}
+      {shareOpen && (
+        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white w-full max-w-sm rounded-3xl p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="font-bold text-lg text-slate-900">부부 공유 코드</h2>
+              <button
+                onClick={() => setShareOpen(false)}
+                className="p-1.5 rounded-full hover:bg-slate-100"
+              >
+                <X className="w-5 h-5"/>
+              </button>
+            </div>
+            <p className="text-xs text-slate-500 leading-relaxed">
+              현재 기기에서는 브라우저 자동 저장으로 작동합니다. 배우자분과
+              데이터를 주고받을 때는 설정의 <b>JSON 백업/복원</b> 기능을
+              활용하거나, 추후 Firebase를 연결해 실시간 동기화를 켤 수 있습니다.
+            </p>
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                value={shareCode}
+                onChange={(e) => setShareCode(e.target.value)}
+                className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-mono font-bold text-slate-800"
+              />
+              <button
+                onClick={copyShareCode}
+                className="px-3.5 py-2 rounded-xl bg-[#0E7490] text-white text-xs font-bold flex items-center gap-1"
+              >
+                {copied ? (
+                  <>
+                    <Check className="w-4 h-4"/>
+                    복사됨
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-4 h-4"/>
+                    복사
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
