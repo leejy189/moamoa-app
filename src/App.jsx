@@ -713,16 +713,910 @@ export default function App() {
                 >
                   <Download className="w-3.5 h-3.5" />
                   CSV 저장
-               </button>
+                </button>
+              </div>
+              <div className="divide-y divide-slate-100 text-sm">
+                <div className="py-3 flex justify-between items-center">
+                  <span className="text-slate-500">연간 총 소득</span>
+                  <span className="font-bold text-slate-900 tabular-nums">
+                    {maskValue(formatKRW(annualIncome))}
+                  </span>
+                </div>
+                <div className="py-3 flex justify-between items-center">
+                  <span className="text-slate-500">
+                    연간 총 지출 (고정+변동)
+                  </span>
+                  <span className="font-bold text-rose-600 tabular-nums">
+                    {maskValue(formatKRW(annualExpense))}
+                  </span>
+                </div>
+                <div className="py-3 flex justify-between items-center">
+                  <span className="text-slate-500">
+                    연간 저축 · 적립 (적금+청약)
+                  </span>
+                  <span className="font-bold text-cyan-700 tabular-nums">
+                    {maskValue(formatKRW(annualSaving))}
+                  </span>
+                </div>
+                <div className="pt-3.5 flex justify-between items-center">
+                  <span className="font-bold text-slate-900">
+                    가용 잉여자금 (순수지)
+                  </span>
+                  <span
+                    className={`font-extrabold text-base tabular-nums ${
+                      annualSurplus >= 0 ? "text-emerald-600" : "text-rose-600"
+                    }`}
+                  >
+                    {maskValue(formatKRW(annualSurplus))}
+                  </span>
+                </div>
+              </div>
+            </section>
+
+            {/* Charts */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <section className="bg-white rounded-3xl p-5 border border-slate-100 shadow-sm">
+                <div className="flex items-center gap-2 mb-4">
+                  <BarChart3 className="w-4 h-4 text-[#0E7490]" />
+                  <h3 className="font-bold text-sm text-slate-900">
+                    월별 소득 vs 총 지출
+                  </h3>
+                </div>
+                <div className="h-56">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={monthlySummaries}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
+                      <XAxis dataKey="label" tick={{ fontSize: 11 }} />
+                      <YAxis
+                        tickFormatter={(v) => `${Math.round(v / 10000)}만`}
+                        tick={{ fontSize: 11 }}
+                        width={42}
+                      />
+                      <Tooltip formatter={(v) => formatKRW(v)} />
+                      <Bar
+                        dataKey="income"
+                        name="소득"
+                        fill="#0E7490"
+                        radius={[4, 4, 0, 0]}
+                      />
+                      <Bar
+                        dataKey="totalExpense"
+                        name="지출"
+                        fill="#F43F5E"
+                        radius={[4, 4, 0, 0]}
+                      />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </section>
+
+              <section className="bg-white rounded-3xl p-5 border border-slate-100 shadow-sm">
+                <div className="flex items-center gap-2 mb-4">
+                  <TrendingUp className="w-4 h-4 text-emerald-600" />
+                  <h3 className="font-bold text-sm text-slate-900">
+                    월별 가용 잉여자금 추이
+                  </h3>
+                </div>
+                <div className="h-56">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <LineChart data={monthlySummaries}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
+                      <XAxis dataKey="label" tick={{ fontSize: 11 }} />
+                      <YAxis
+                        tickFormatter={(v) => `${Math.round(v / 10000)}만`}
+                        tick={{ fontSize: 11 }}
+                        width={42}
+                      />
+                      <Tooltip formatter={(v) => formatKRW(v)} />
+                      <Line
+                        type="monotone"
+                        dataKey="surplus"
+                        name="잉여자금"
+                        stroke="#10B981"
+                        strokeWidth={2.5}
+                        dot={{ r: 3 }}
+                      />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </div>
+              </section>
+            </div>
+          </>
+        )}
+
+        {/* ================= TAB 2: 자산 (전체자산현황) ================= */}
+        {activeTab === "assets" && (
+          <>
+            <section className="rounded-3xl p-5 sm:p-7 text-white bg-gradient-to-br from-[#0C5E75] via-[#0E7490] to-[#2DA8B3] shadow-lg shadow-cyan-900/10">
+              <div className="text-sm font-medium text-white/90">총 순자산</div>
+              <div className="text-3xl font-extrabold tabular-nums mt-1">
+                {formatKRW(netWorth)}
+              </div>
+              <div className="flex flex-wrap gap-2 mt-3 text-xs">
+                <span className="px-3 py-1 rounded-full bg-white/15">
+                  총자산 {formatKRW(totalAssets)}
+                </span>
+                <span className="px-3 py-1 rounded-full bg-white/15">
+                  총부채 {formatKRW(totalLiabilities)}
+                </span>
+                <span className="px-3 py-1 rounded-full bg-white/20 font-semibold">
+                  부채비율 {debtRatio.toFixed(1)}%
+                </span>
+              </div>
+            </section>
+
+            {/* 자산 명세표 */}
+            <section className="bg-white rounded-3xl p-5 border border-slate-100 shadow-sm">
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-full bg-indigo-500 text-white flex items-center justify-center shrink-0">
+                    <Landmark className="w-4 h-4" />
+                  </div>
+                  <h2 className="font-bold text-sm sm:text-base text-slate-900">
+                    자산 명세 (기초/현재 잔액)
+                  </h2>
+                </div>
+                <span className="text-xs sm:text-sm font-bold text-[#0E7490] whitespace-nowrap">
+                  합계 {formatShortKRW(totalAssets)}
+                </span>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[440px] text-xs sm:text-sm">
+                  <thead>
+                    <tr className="text-slate-400 border-b border-slate-100 text-left">
+                      <th className="py-2.5 pr-3 whitespace-nowrap">항목명</th>
+                      <th className="py-2.5 px-2 whitespace-nowrap text-center">
+                        구분
+                      </th>
+                      <th className="py-2.5 px-2 whitespace-nowrap text-right">
+                        금액 (원)
+                      </th>
+                      <th className="py-2.5 pl-2 whitespace-nowrap text-right">
+                        비중
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {assets.map((a) => {
+                      const ratio =
+                        totalAssets > 0 ? (a.amount / totalAssets) * 100 : 0;
+                      return (
+                        <tr key={a.id}>
+                          <td className="py-3 pr-3 font-medium text-slate-800 whitespace-nowrap">
+                            {a.name}
+                          </td>
+                          <td className="py-3 px-2 text-center whitespace-nowrap">
+                            <span className="inline-block px-2.5 py-1 rounded-full bg-cyan-50 text-[#0E7490] text-[11px] font-semibold whitespace-nowrap">
+                              {a.category}
+                            </span>
+                          </td>
+                          <td className="py-3 px-2 text-right whitespace-nowrap">
+                            <NumberInput
+                              value={a.amount}
+                              onChange={(v) => updateAsset(a.id, v)}
+                              className="w-28 sm:w-36"
+                            />
+                          </td>
+                          <td className="py-3 pl-2 text-right text-slate-500 tabular-nums whitespace-nowrap">
+                            {ratio.toFixed(1)}%
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            {/* 부채 명세표 */}
+            <section className="bg-white rounded-3xl p-5 border border-slate-100 shadow-sm">
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-full bg-rose-500 text-white flex items-center justify-center shrink-0">
+                    <CreditCard className="w-4 h-4" />
+                  </div>
+                  <h2 className="font-bold text-sm sm:text-base text-slate-900">
+                    부채 명세 (대출 원금)
+                  </h2>
+                </div>
+                <span className="text-xs sm:text-sm font-bold text-rose-600 whitespace-nowrap">
+                  합계 {formatShortKRW(totalLiabilities)}
+                </span>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[420px] text-xs sm:text-sm">
+                  <thead>
+                    <tr className="text-slate-400 border-b border-slate-100 text-left">
+                      <th className="py-2.5 pr-3 whitespace-nowrap">항목명</th>
+                      <th className="py-2.5 px-2 whitespace-nowrap text-center">
+                        구분
+                      </th>
+                      <th className="py-2.5 px-2 whitespace-nowrap text-right">
+                        잔액 (원)
+                      </th>
+                      <th className="py-2.5 pl-2 whitespace-nowrap text-right">
+                        비중
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {liabilities.map((l) => {
+                      const ratio =
+                        totalLiabilities > 0
+                          ? (l.amount / totalLiabilities) * 100
+                          : 0;
+                      return (
+                        <tr key={l.id}>
+                          <td className="py-3 pr-3 font-medium text-slate-800 whitespace-nowrap">
+                            {l.name}
+                          </td>
+                          <td className="py-3 px-2 text-center whitespace-nowrap">
+                            <span className="inline-block px-2.5 py-1 rounded-full bg-rose-50 text-rose-600 text-[11px] font-semibold whitespace-nowrap">
+                              {l.category}
+                            </span>
+                          </td>
+                          <td className="py-3 px-2 text-right whitespace-nowrap">
+                            <NumberInput
+                              value={l.amount}
+                              onChange={(v) => updateLiability(l.id, v)}
+                              className="w-28 sm:w-36"
+                            />
+                          </td>
+                          <td className="py-3 pl-2 text-right text-slate-500 tabular-nums whitespace-nowrap">
+                            {ratio.toFixed(1)}%
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </>
+        )}
+
+        {/* ================= TAB 3: 투자 (ISA·ETF) ================= */}
+        {activeTab === "invest" && (
+          <>
+            <section className="rounded-3xl p-5 sm:p-7 text-white bg-gradient-to-br from-[#0C5E75] via-[#0E7490] to-[#2DA8B3] shadow-lg shadow-cyan-900/10">
+              <div className="text-sm font-medium text-white/90">
+                총 평가금액 (ISA · ETF · 연금)
+              </div>
+              <div className="text-3xl font-extrabold tabular-nums mt-1">
+                {formatKRW(investSummary.value)}
+              </div>
+              <div className="flex flex-wrap gap-2 mt-3 text-xs">
+                <span className="px-3 py-1 rounded-full bg-white/15">
+                  투자원금 {formatKRW(investSummary.cost)}
+                </span>
+                <span className="px-3 py-1 rounded-full bg-white/20 font-semibold">
+                  평가손익 {investSummary.profit >= 0 ? "+" : ""}
+                  {formatKRW(investSummary.profit)} (
+                  {investSummary.rate >= 0 ? "+" : ""}
+                  {investSummary.rate.toFixed(2)}%)
+                </span>
+              </div>
+              <button
+                onClick={syncInvestToAssets}
+                className="mt-4 h-10 px-4 rounded-2xl bg-white text-[#0E7490] font-bold text-xs sm:text-sm hover:bg-slate-50 transition"
+              >
+                전체자산현황에 평가액 반영하기
+              </button>
+            </section>
+
+            <section className="bg-white rounded-3xl p-5 border border-slate-100 shadow-sm">
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="font-bold text-sm sm:text-base text-slate-900">
+                  보유 종목 수익률 관리
+                </h2>
+                <button
+                  onClick={addInvestment}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#0E7490] text-white text-xs font-semibold hover:bg-[#0C5E75] transition"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  종목 추가
+                </button>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[680px] text-xs sm:text-sm">
+                  <thead>
+                    <tr className="text-slate-400 border-b border-slate-100 text-left">
+                      <th className="py-2.5 pr-2 whitespace-nowrap">계좌</th>
+                      <th className="py-2.5 px-2 whitespace-nowrap">종목명</th>
+                      <th className="py-2.5 px-2 text-right whitespace-nowrap">
+                        수량
+                      </th>
+                      <th className="py-2.5 px-2 text-right whitespace-nowrap">
+                        평균매수가
+                      </th>
+                      <th className="py-2.5 px-2 text-right whitespace-nowrap">
+                        현재가
+                      </th>
+                      <th className="py-2.5 px-2 text-right whitespace-nowrap">
+                        수익률
+                      </th>
+                      <th className="py-2.5 pl-2 text-center whitespace-nowrap">
+                        삭제
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {investments.map((item) => {
+                      const cost = item.qty * item.avgPrice;
+                      const val = item.qty * item.currentPrice;
+                      const rate = cost > 0 ? ((val - cost) / cost) * 100 : 0;
+                      return (
+                        <tr key={item.id}>
+                          <td className="py-2.5 pr-2 whitespace-nowrap">
+                            <select
+                              value={item.account}
+                              onChange={(e) =>
+                                updateInvestment(
+                                  item.id,
+                                  "account",
+                                  e.target.value
+                                )
+                              }
+                              className="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-xs font-semibold"
+                            >
+                              <option value="ISA">ISA</option>
+                              <option value="연금저축">연금저축</option>
+                              <option value="IRP">IRP</option>
+                              <option value="일반">일반</option>
+                            </select>
+                          </td>
+                          <td className="py-2.5 px-2 whitespace-nowrap">
+                            <input
+                              type="text"
+                              value={item.name}
+                              onChange={(e) =>
+                                updateInvestment(
+                                  item.id,
+                                  "name",
+                                  e.target.value
+                                )
+                              }
+                              className="bg-[#FFF9E6] border border-amber-200/80 rounded-lg px-2 py-1.5 text-xs sm:text-sm w-36"
+                            />
+                          </td>
+                          <td className="py-2.5 px-2 text-right whitespace-nowrap">
+                            <NumberInput
+                              value={item.qty}
+                              onChange={(v) =>
+                                updateInvestment(item.id, "qty", v)
+                              }
+                              className="w-20"
+                            />
+                          </td>
+                          <td className="py-2.5 px-2 text-right whitespace-nowrap">
+                            <NumberInput
+                              value={item.avgPrice}
+                              onChange={(v) =>
+                                updateInvestment(item.id, "avgPrice", v)
+                              }
+                              className="w-24"
+                            />
+                          </td>
+                          <td className="py-2.5 px-2 text-right whitespace-nowrap">
+                            <NumberInput
+                              value={item.currentPrice}
+                              onChange={(v) =>
+                                updateInvestment(item.id, "currentPrice", v)
+                              }
+                              className="w-24"
+                            />
+                          </td>
+                          <td
+                            className={`py-2.5 px-2 text-right font-bold tabular-nums whitespace-nowrap ${
+                              rate >= 0 ? "text-emerald-600" : "text-rose-600"
+                            }`}
+                          >
+                            {rate >= 0 ? "+" : ""}
+                            {rate.toFixed(1)}%
+                          </td>
+                          <td className="py-2.5 pl-2 text-center whitespace-nowrap">
+                            <button
+                              onClick={() => removeInvestment(item.id)}
+                              className="p-1.5 text-slate-400 hover:text-rose-500 transition"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            {investByAccount.length > 0 && (
+              <section className="bg-white rounded-3xl p-5 border border-slate-100 shadow-sm">
+                <h3 className="font-bold text-sm text-slate-900 mb-3">
+                  계좌별 평가 비중
+                </h3>
+                <div className="h-56">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={investByAccount}
+                        dataKey="value"
+                        nameKey="name"
+                        outerRadius={80}
+                        label
+                      >
+                        {investByAccount.map((_, idx) => (
+                          <Cell
+                            key={idx}
+                            fill={PIE_COLORS[idx % PIE_COLORS.length]}
+                          />
+                        ))}
+                      </Pie>
+                      <Tooltip formatter={(v) => formatKRW(v)} />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </div>
+              </section>
+            )}
+          </>
+        )}
+
+        {/* ================= TAB 4: 가계부 (월별 입력) ================= */}
+        {activeTab === "budget" && (
+          <>
+            <section className="rounded-3xl p-5 sm:p-7 text-white bg-gradient-to-br from-[#0C5E75] via-[#0E7490] to-[#2DA8B3] shadow-lg shadow-cyan-900/10">
+              <div className="text-sm font-medium text-white/90">
+                연간 가용 잉여자금 (순수지)
+              </div>
+              <div className="text-3xl font-extrabold tabular-nums mt-1">
+                {formatKRW(annualSurplus)}
+              </div>
+              <div className="flex flex-wrap gap-2 mt-3 text-xs">
+                <span className="px-3 py-1 rounded-full bg-white/15">
+                  연 소득 {formatShortKRW(annualIncome)}
+                </span>
+                <span className="px-3 py-1 rounded-full bg-white/15">
+                  연 지출 {formatShortKRW(annualExpense)}
+                </span>
+                <span className="px-3 py-1 rounded-full bg-white/20 font-semibold">
+                  연 저축 {formatShortKRW(annualSaving)}
+                </span>
+              </div>
+            </section>
+
+            {/* Month Selector Pills */}
+            <div className="flex gap-2 overflow-x-auto pb-1">
+              {monthlyData.map((m) => (
+                <button
+                  key={m.month}
+                  onClick={() => setSelectedMonth(m.month)}
+                  className={`shrink-0 px-3.5 py-2 rounded-full text-xs font-bold transition ${
+                    selectedMonth === m.month
+                      ? "bg-[#0E7490] text-white shadow-sm"
+                      : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
+                  }`}
+                >
+                  {m.month}월
+                </button>
+              ))}
+            </div>
+
+            {/* Selected Month Editor */}
+            <section className="bg-white rounded-3xl p-5 border border-slate-100 shadow-sm space-y-4">
+              <div className="flex items-center justify-between">
+                <h2 className="font-bold text-base text-slate-900">
+                  {selectedMonth}월 소득 · 변동지출 입력
+                </h2>
+                <span
+                  className={`text-xs font-bold px-3 py-1 rounded-full ${
+                    monthlySummaries[selectedMonth - 1].surplus >= 0
+                      ? "bg-emerald-50 text-emerald-700"
+                      : "bg-rose-50 text-rose-600"
+                  }`}
+                >
+                  잉여 {formatKRW(monthlySummaries[selectedMonth - 1].surplus)}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                <div className="flex items-center justify-between gap-2 p-3 rounded-2xl bg-slate-50">
+                  <span className="font-medium text-slate-700 whitespace-nowrap">
+                    본인 급여 (직장인)
+                  </span>
+                  <NumberInput
+                    value={currentMonthObj.myIncome}
+                    onChange={(v) =>
+                      updateMonthField(selectedMonth, "myIncome", v)
+                    }
+                    className="w-32"
+                  />
+                </div>
+                <div className="flex items-center justify-between gap-2 p-3 rounded-2xl bg-slate-50">
+                  <span className="font-medium text-slate-700 whitespace-nowrap">
+                    배우자 소득 (자영업)
+                  </span>
+                  <NumberInput
+                    value={currentMonthObj.spouseIncome}
+                    onChange={(v) =>
+                      updateMonthField(selectedMonth, "spouseIncome", v)
+                    }
+                    className="w-32"
+                  />
+                </div>
+                <div className="flex items-center justify-between gap-2 p-3 rounded-2xl bg-slate-50">
+                  <span className="font-medium text-slate-700 whitespace-nowrap">
+                    아파트 관리비
+                  </span>
+                  <NumberInput
+                    value={currentMonthObj.maintenanceFee}
+                    onChange={(v) =>
+                      updateMonthField(selectedMonth, "maintenanceFee", v)
+                    }
+                    className="w-32"
+                  />
+                </div>
+                <div className="flex items-center justify-between gap-2 p-3 rounded-2xl bg-slate-50">
+                  <span className="font-medium text-slate-700 whitespace-nowrap">
+                    공과금
+                  </span>
+                  <NumberInput
+                    value={currentMonthObj.utilities}
+                    onChange={(v) =>
+                      updateMonthField(selectedMonth, "utilities", v)
+                    }
+                    className="w-32"
+                  />
+                </div>
+                <div className="flex items-center justify-between gap-2 p-3 rounded-2xl bg-slate-50">
+                  <span className="font-medium text-slate-700 whitespace-nowrap">
+                    차량유지비
+                  </span>
+                  <NumberInput
+                    value={currentMonthObj.carCost}
+                    onChange={(v) =>
+                      updateMonthField(selectedMonth, "carCost", v)
+                    }
+                    className="w-32"
+                  />
+                </div>
+                {["var1", "var2", "var3"].map((k) => (
+                  <div
+                    key={k}
+                    className="flex items-center justify-between gap-2 p-3 rounded-2xl bg-slate-50"
+                  >
+                    <input
+                      type="text"
+                      value={varLabels[k]}
+                      onChange={(e) =>
+                        setVarLabels((prev) => ({
+                          ...prev,
+                          [k]: e.target.value,
+                        }))
+                      }
+                      className="bg-transparent font-medium text-slate-700 text-xs sm:text-sm w-36 focus:outline-none border-b border-dashed border-slate-300"
+                    />
+                    <NumberInput
+                      value={currentMonthObj[k]}
+                      onChange={(v) => updateMonthField(selectedMonth, k, v)}
+                      className="w-32"
+                    />
+                  </div>
+                ))}
+              </div>
+            </section>
+          </>
+        )}
+
+        {/* ================= TAB 5: 고정 (고정지출 관리) ================= */}
+        {activeTab === "fixed" && (
+          <>
+            <section className="rounded-3xl p-5 sm:p-7 text-white bg-gradient-to-br from-[#0C5E75] via-[#0E7490] to-[#2DA8B3] shadow-lg shadow-cyan-900/10">
+              <div className="text-sm font-medium text-white/90">
+                월 고정 총 유출액 (지출 + 저축)
+              </div>
+              <div className="text-3xl font-extrabold tabular-nums mt-1">
+                {formatKRW(fixedTotalMonthly)}
+              </div>
+              <div className="flex flex-wrap gap-2 mt-3 text-xs">
+                <span className="px-3 py-1 rounded-full bg-white/15">
+                  고정지출 {formatKRW(fixedExpenseMonthly)}
+                </span>
+                <span className="px-3 py-1 rounded-full bg-white/20 font-semibold">
+                  고정저축 {formatKRW(fixedSavingMonthly)}
+                </span>
+              </div>
+            </section>
+
+            <section className="bg-white rounded-3xl p-5 border border-slate-100 shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <h2 className="font-bold text-sm sm:text-base text-slate-900">
+                  고정지출 · 고정저축 항목 관리
+                </h2>
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => addFixedItem("expense")}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#0E7490] text-white text-xs font-semibold hover:bg-[#0C5E75] transition"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    지출 추가
+                  </button>
+                  <button
+                    onClick={() => addFixedItem("saving")}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    저축 추가
+                  </button>
+                </div>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[600px] text-xs sm:text-sm">
+                  <thead>
+                    <tr className="text-slate-400 border-b border-slate-100 text-left">
+                      <th className="py-2.5 pr-2 whitespace-nowrap">구분</th>
+                      <th className="py-2.5 px-2 whitespace-nowrap">대분류</th>
+                      <th className="py-2.5 px-2 whitespace-nowrap">항목명</th>
+                      <th className="py-2.5 px-2 text-right whitespace-nowrap">
+                        월 기준금액
+                      </th>
+                      <th className="py-2.5 px-2 text-right whitespace-nowrap">
+                        연간 환산
+                      </th>
+                      <th className="py-2.5 pl-2 text-center whitespace-nowrap">
+                        삭제
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {fixedItems.map((item) => (
+                      <tr key={item.id}>
+                        <td className="py-2.5 pr-2 whitespace-nowrap">
+                          <span
+                            className={`inline-block px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap ${
+                              item.type === "saving"
+                                ? "bg-emerald-50 text-emerald-700"
+                                : "bg-cyan-50 text-[#0E7490]"
+                            }`}
+                          >
+                            {item.type === "saving" ? "저축" : "지출"}
+                          </span>
+                        </td>
+                        <td className="py-2.5 px-2 whitespace-nowrap">
+                          <input
+                            type="text"
+                            value={item.category}
+                            onChange={(e) =>
+                              updateFixedItem(
+                                item.id,
+                                "category",
+                                e.target.value
+                              )
+                            }
+                            className="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-xs w-28"
+                          />
+                        </td>
+                        <td className="py-2.5 px-2 whitespace-nowrap">
+                          <input
+                            type="text"
+                            value={item.name}
+                            onChange={(e) =>
+                              updateFixedItem(item.id, "name", e.target.value)
+                            }
+                            className="bg-[#FFF9E6] border border-amber-200/80 rounded-lg px-2 py-1.5 text-xs sm:text-sm w-36"
+                          />
+                        </td>
+                        <td className="py-2.5 px-2 text-right whitespace-nowrap">
+                          <NumberInput
+                            value={item.amount}
+                            onChange={(v) =>
+                              updateFixedItem(item.id, "amount", v)
+                            }
+                            className="w-28"
+                          />
+                        </td>
+                        <td className="py-2.5 px-2 text-right text-slate-500 tabular-nums whitespace-nowrap">
+                          {formatShortKRW((Number(item.amount) || 0) * 12)}
+                        </td>
+                        <td className="py-2.5 pl-2 text-center whitespace-nowrap">
+                          <button
+                            onClick={() => removeFixedItem(item.id)}
+                            className="p-1.5 text-slate-400 hover:text-rose-500 transition"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </>
+        )}
+      </main>
+
+      {/* ================= Glossy Translucent Floating Bottom Dock (40% Opacity) ================= */}
+      <nav className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-24px)] max-w-[440px]">
+        <div
+          className="relative rounded-full bg-white/40 backdrop-blur-2xl backdrop-saturate-150 border border-white/70 p-1.5 flex items-center justify-around"
+          style={{
+            boxShadow:
+              "0 12px 32px rgba(15, 23, 42, 0.14), inset 0 1px 1px rgba(255, 255, 255, 0.9), inset 0 -1px 1px rgba(255, 255, 255, 0.4)",
+          }}
+        >
+          {/* Glossy Top Highlight */}
+          <div className="pointer-events-none absolute inset-x-4 top-0 h-1/2 rounded-t-full bg-gradient-to-b from-white/50 to-transparent" />
+
+          {visibleNavItems.map((item) => {
+            const Icon = NAV_ICON_MAP[item.id] || Home;
+            const active = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                onClick={() => setActiveTab(item.id)}
+                className={`relative z-10 flex-1 py-2 rounded-full flex flex-col items-center justify-center gap-0.5 transition ${
+                  active
+                    ? "bg-white/75 text-[#0E7490] shadow-sm"
+                    : "text-slate-700 hover:text-slate-900"
+                }`}
+              >
+                <Icon className="w-5 h-5" />
+                <span className="text-[10px] font-bold">{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+
+      {/* ================= Settings Modal ================= */}
+      {settingsOpen && (
+        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[85vh] overflow-y-auto p-5 sm:p-6 space-y-6">
+            <div className="flex items-center justify-between">
+              <h2 className="font-bold text-lg text-slate-900">
+                설정 및 메뉴 편집
+              </h2>
+              <button
+                onClick={() => setSettingsOpen(false)}
+                className="p-2 rounded-full hover:bg-slate-100"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Bottom Dock Custom */}
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between">
+                <h3 className="font-bold text-sm text-slate-800">
+                  하단 퀵메뉴 탭 커스텀
+                </h3>
+                <button
+                  onClick={() => setNavConfig(DEFAULT_NAV_CONFIG)}
+                  className="text-xs text-[#0E7490] font-semibold flex items-center gap-1"
+                >
+                  <RotateCcw className="w-3 h-3" />
+                  복원
+                </button>
+              </div>
+              {navConfig.map((item, idx) => (
+                <div
+                  key={item.id}
+                  className="flex items-center justify-between px-3 py-2.5 rounded-2xl bg-slate-50"
+                >
+                  <span className="text-sm font-medium text-slate-800">
+                    {item.label}
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      onClick={() => moveItem(navConfig, setNavConfig, idx, -1)}
+                      className="p-1 text-slate-400 hover:text-slate-700"
+                    >
+                      <ChevronUp className="w-4 h-4" />
+                    </button>
+                    <button
+                      onClick={() => moveItem(navConfig, setNavConfig, idx, 1)}
+                      className="p-1 text-slate-400 hover:text-slate-700"
+                    >
+                      <ChevronDown className="w-4 h-4" />
+                    </button>
+                    <button
+                      onClick={() => toggleNavVisibility(item.id)}
+                      className={`w-11 h-6 rounded-full p-0.5 transition ${
+                        item.visible ? "bg-[#0E7490]" : "bg-slate-300"
+                      }`}
+                    >
+                      <div
+                        className={`w-5 h-5 rounded-full bg-white shadow transition-transform ${
+                          item.visible ? "translate-x-5" : "translate-x-0"
+                        }`}
+                      />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Mini Cards Custom */}
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between">
+                <h3 className="font-bold text-sm text-slate-800">
+                  홈 미니카드 탭 편집
+                </h3>
+                <button
+                  onClick={() => setMiniCardsConfig(DEFAULT_MINI_CARDS)}
+                  className="text-xs text-[#0E7490] font-semibold flex items-center gap-1"
+                >
+                  <RotateCcw className="w-3 h-3" />
+                  복원
+                </button>
+              </div>
+              {miniCardsConfig.map((card, idx) => (
+                <div
+                  key={card.id}
+                  className="flex items-center justify-between px-3 py-2.5 rounded-2xl bg-slate-50"
+                >
+                  <span className="text-sm font-medium text-slate-800">
+                    {card.label}
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      onClick={() =>
+                        moveItem(miniCardsConfig, setMiniCardsConfig, idx, -1)
+                      }
+                      className="p-1 text-slate-400 hover:text-slate-700"
+                    >
+                      <ChevronUp className="w-4 h-4" />
+                    </button>
+                    <button
+                      onClick={() =>
+                        moveItem(miniCardsConfig, setMiniCardsConfig, idx, 1)
+                      }
+                      className="p-1 text-slate-400 hover:text-slate-700"
+                    >
+                      <ChevronDown className="w-4 h-4" />
+                    </button>
+                    <button
+                      onClick={() => toggleMiniCard(card.id)}
+                      className={`w-11 h-6 rounded-full p-0.5 transition ${
+                        card.visible ? "bg-[#0E7490]" : "bg-slate-300"
+                      }`}
+                    >
+                      <div
+                        className={`w-5 h-5 rounded-full bg-white shadow transition-transform ${
+                          card.visible ? "translate-x-5" : "translate-x-0"
+                        }`}
+                      />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Backup & Export */}
+            <div className="space-y-2.5 pt-2 border-t border-slate-100">
+              <h3 className="font-bold text-sm text-slate-800">
+                데이터 백업 및 내보내기
+              </h3>
+              <div className="grid grid-cols-3 gap-2">
+                <button
+                  onClick={exportCSV}
+                  className="py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold flex flex-col items-center gap-1"
+                >
+                  <Download className="w-4 h-4 text-[#0E7490]" />
+                  CSV 저장
+                </button>
                 <button
                   onClick={exportJSON}
                   className="py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold flex flex-col items-center gap-1"
                 >
-                  <Download className="w-4 h-4 text-emerald-600"/>
+                  <Download className="w-4 h-4 text-emerald-600" />
                   JSON 백업
                 </button>
                 <label className="py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold flex flex-col items-center gap-1 cursor-pointer">
-                  <Upload className="w-4 h-4 text-indigo-600"/>
+                  <Upload className="w-4 h-4 text-indigo-600" />
                   JSON 복원
                   <input
                     type="file"
@@ -747,7 +1641,7 @@ export default function App() {
                 onClick={() => setShareOpen(false)}
                 className="p-1.5 rounded-full hover:bg-slate-100"
               >
-                <X className="w-5 h-5"/>
+                <X className="w-5 h-5" />
               </button>
             </div>
             <p className="text-xs text-slate-500 leading-relaxed">
@@ -768,12 +1662,12 @@ export default function App() {
               >
                 {copied ? (
                   <>
-                    <Check className="w-4 h-4"/>
+                    <Check className="w-4 h-4" />
                     복사됨
                   </>
                 ) : (
                   <>
-                    <Copy className="w-4 h-4"/>
+                    <Copy className="w-4 h-4" />
                     복사
                   </>
                 )}
